@@ -12,7 +12,7 @@ if exist('reso','var')
   elseif strcmp(reso,'c96')
     fn='atmos.static_c96.nc';  s=readts_grid_2d(tpath1,expn1,fn,latlon); s.fn=fn;
   elseif strcmp(reso,'c192')
-    fn='atmos.static_c192.nc'; s=readts_grid_2d(tpath1,expn1,fn,latlon); s.fn=fn;
+    %fn='atmos.static_c192.nc'; s=readts_grid_2d(tpath1,expn1,fn,latlon); s.fn=fn;
   end
 end
 					
@@ -58,7 +58,7 @@ nbin=[]; v.do_trend=do_trend; bsize=1;
 varn='skt'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.era5.ts=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %ERA5 2m maximum temperature
@@ -66,7 +66,7 @@ thresh=[]; v.era5.ts=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 varn='t2mmax'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.era5.tasmax=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %ERA5 surface pressure%%%%%%%%% 
@@ -74,7 +74,7 @@ thresh=[]; v.era5.tasmax=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 varn='sp'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); var(k).a=var(k).a*0.01; end; %unit:hPa
 thresh=[]; v.era5.ps=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -83,7 +83,7 @@ thresh=[]; v.era5.ps=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 varn='t2m'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.era5.tas=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 %compute ERA5 saturation vapor pressure (hPa) at TAS (K)
 for k=1:length(var); var(k).a=es_t_array(var(k).a); end;
@@ -94,7 +94,7 @@ thresh=[]; v.era5.vps=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 varn='d2m'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.era5.tdp=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 %compute ERA5 2m vapor pressure (hPa), which is the saturation vapor
 %pressure at dewpoint because the dew point temperature (k) is the
@@ -123,7 +123,7 @@ thresh=[]; v.era5.qv=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize); clear
 varn='u10'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:m/s
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.era5.uas=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %ERA5 V at 10m (m/s)
@@ -131,7 +131,7 @@ thresh=[]; v.era5.uas=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 varn='v10'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:m/s
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.era5.vas=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 %compute wind speed at 10m%%%%%
 for k=1:length(var); var(k).a=sqrt(v.era5.uas.var(k).a.^2+v.era5.vas.var(k).a.^2); end;
@@ -142,7 +142,7 @@ thresh=[]; v.era5.wsd=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 %varn='u_ref'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5/');
 %exf1='ERA5.'; exf2='0101-'; exf3='1231.';
 %var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
-%var=interp_var(var,s);
+%if exist('s','var'); var=interp_var(var,s); end;
 %thresh=[]; v.era5.uas=extremes_ana(var,pct,thresh,1)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %ERA5 V at 10m (m/s)
@@ -150,7 +150,7 @@ thresh=[]; v.era5.wsd=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 %varn='v_ref'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5/');
 %exf1='ERA5.'; exf2='0101-'; exf3='1231.';
 %var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
-%var=interp_var(var,s);
+%if exist('s','var'); var=interp_var(var,s); end;
 %thresh=[]; v.era5.vas=extremes_ana(var,pct,thresh,1)
 %compute wind speed %%%%%%%%%%%
 %for k=1:length(var); var(k).a=sqrt(v.era5.uas.var(k).a.^2+v.era5.vas.var(k).a.^2); end;
@@ -163,7 +163,7 @@ thresh=[]; v.era5.wsd=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize)
 varn='tp'; ff='day'; exd=strcat('/',atmos_data_dir,'/daily_era5_remapcon/');
 exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); var(k).a=var(k).a*1000; end; %unit:mm/day
 thresh=[]; v.era5.pr=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -183,7 +183,7 @@ end;
 v.tyr=[v.yr1:v.yr2]';
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.mswep.pr=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -198,7 +198,7 @@ else
 end;
 v.tyr=[v.yr1:v.yr2]';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); b=var(k).a; var(k).a(b<0 | isnan(b))=0; end; %set missing value to 0
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.gpcp.pr13=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
@@ -215,7 +215,7 @@ end;
 v.tyr=[v.yr1:v.yr2]';
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); b=var(k).a; var(k).a(b<0 | isnan(b))=0; end; %set missing value to 0
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.gpcp.pr32=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
@@ -231,7 +231,7 @@ else
 end;
 v.tyr=[v.yr1:v.yr2]';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
-var=interp_var(var,s);
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); b=var(k).a; var(k).a(b<0 | isnan(b))=0; end; %set missing value to 0
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.gpm.pr=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
@@ -239,10 +239,10 @@ v.gpm.pr=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize)
 %save all obs datat to .mat file
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 fext =strcat('_',num2str(yr1),'_',num2str(yr2));
-fnmat=strcat(tpath,expn,'/',expn,fext,'_daily_climo_obs_all.mat')
+fnmat=strcat(tpath,expn,'/',expn,fext,'_',reso,'_daily_climo_obs_all.mat')
 save(fnmat,'v','-v7.3'); %load(fnmat); 
 varlist={'tp','tasmaxday','twbday','vpdday'}; v.era5=clearvar(v.era5,0,varlist);
-fnmat=strcat(tpath,expn,'/',expn,fext,'_daily_climo_obs_climo.mat')
+fnmat=strcat(tpath,expn,'/',expn,fext,'_',reso,'_daily_climo_obs_climo.mat')
 save(fnmat,'v','-v7.3'); %load(fnmat); 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -250,7 +250,7 @@ save(fnmat,'v','-v7.3'); %load(fnmat);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 tpath='/archive/Ming.Zhao/awg/2023.04/';
-fnout=strcat(tpath,expn,'/',expn,fext,'_daily_climo_obs_climo.nc')
+fnout=strcat(tpath,expn,'/',expn,fext,'_',reso,'_daily_climo_obs_climo.nc')
 
 nt=365; nlat=v.nlat; nlon=v.nlon; lat=v.lat; lon=v.lon;
 cl=8; form='netcdf4'; time=[1:1:nt];

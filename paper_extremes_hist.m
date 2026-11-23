@@ -1,30 +1,37 @@
-o=load('/archive/Ming.Zhao/awg/2023.04/c192_obs/fwihw/c192_obs_1979_2020.hw_thresh_original_and_correct.mat'); o=o.v;
-v=load('/archive/Ming.Zhao/awg/2023.04/c192L33_am4p0_2010climo_newctl/fwihw/c192L33_am4p0_2010climo_newctl_2_101.hw_thresh_original_and_correction.mat'); v=v.v;
-xs=z.v0.xs; xe=z.v0.xe; ys=z.v0.ys; ye=z.v0.ye;
-for i=1:length(v.thresh(1,:,1,1))
-  a=squeeze(v.thresh  (:,2,ys:ye,xs:xe)); cntl.th(i)=compute_season_from_daily(a);
-  a=squeeze(v.thresh_c(:,2,ys:ye,xs:xe)); ctlc.th(i)=compute_season_from_daily(a);
-  a=squeeze(o.thresh  (:,2,ys:ye,xs:xe)); era5.th(i)=compute_season_from_daily(a);
+o=load('/archive/Ming.Zhao/awg/2023.04/c192_obs/fwihw/c192_obs_1950_2020.hw_thresh_original_and_correct.mat'); o=o.v;
+tpath='/archive/Ming.Zhao/awg/2023.04/';  ext='_1950_2020.hw_thresh_original_and_correct.mat'
+expn0 ='c192L33_CM4X_amip_'; k1=1; k2=1;
+for k=k1:k2 
+  expn=sprintf('%s%02d',expn0,k); fn=strcat(tpath,expn,'/fwihw/',expn,ext); disp(fn);
+  v=load(fn); v=v.v; xs=v.xs; xe=v.xe; ys=v.ys; ye=v.ye;
+  %xs=z.v0.xs; xe=z.v0.xe; ys=z.v0.ys; ye=z.v0.ye;
+  for i=1:length(v.thresh(1,:,1,1)); %i=1, 2, 3 for 90th, 95th, 99th percentile
+    a=squeeze(v.thresh  (:,i,ys:ye,xs:xe)); thresh     (i)=compute_season_from_daily(a); %thresh.mam, jja, son, mam, mon
+    a=squeeze(v.thresh_c(:,i,ys:ye,xs:xe)); thresh_c   (i)=compute_season_from_daily(a);
+    a=squeeze(o.thresh  (:,i,ys:ye,xs:xe)); thresh_era5(i)=compute_season_from_daily(a);
+  end
+  %1:DJF; 2:MAM; 3:JJA; 4:SON
+  sea.thresh    (1,i,:,:)=thresh(i).djf;
+  sea.thresh    (2,i,:,:)=thresh(i).mam; 
+  sea.thresh    (3,i,:,:)=thresh(i).jja;
+  sea.thresh    (4,i,:,:)=thresh(i).son; 
+  sea.thresh_c  (1,i,:,:)=thresh_c(i).djf;
+  sea.thresh_c  (2,i,:,:)=thresh_c(i).mam; 
+  sea.thresh_c  (3,i,:,:)=thresh_c(i).jja;
+  sea.thresh_c  (4,i,:,:)=thresh_c(i).son; 
+  sea.thresh_era(1,i,:,:)=thresh_era5(i).djf;
+  sea.thresh_era(2,i,:,:)=thresh_era5(i).mam; 
+  sea.thresh_era(3,i,:,:)=thresh_era5(i).jja;
+  sea.thresh_era(4,i,:,:)=thresh_era5(i).son;
+  v.season=sea; save(fn,'v','-v7.3');
 end
-hw.cntl.th(1,:,:)=cntl.th(2).djf;
-hw.cntl.th(2,:,:)=cntl.th(2).mam; 
-hw.cntl.th(3,:,:)=cntl.th(2).jja;
-hw.cntl.th(4,:,:)=cntl.th(2).son; 
-hw.ctlc.th(1,:,:)=ctlc.th(2).djf;
-hw.ctlc.th(2,:,:)=ctlc.th(2).mam; 
-hw.ctlc.th(3,:,:)=ctlc.th(2).jja;
-hw.ctlc.th(4,:,:)=ctlc.th(2).son; 
-hw.era5.th(1,:,:)=era5.th(2).djf;
-hw.era5.th(2,:,:)=era5.th(2).mam; 
-hw.era5.th(3,:,:)=era5.th(2).jja;
-hw.era5.th(4,:,:)=era5.th(2).son; 
 
 %dmget data
 set tpath = /archive/Ming.Zhao/CMIP7/ESM4/DECK/
 set expn  = ESM4.5-esm-historical-D151
 
 set tpath = /archive/Ming.Zhao/awg/2023.04/
-set expn  = c192L33_CM4X_amip_01
+set expn  = c192L33_CM4X_amip_30
 
 set tpath = /archive/Ming.Zhao/awg/2023.04
 dmget $tpath/$expn/ts_all/*.nc &
@@ -53,9 +60,9 @@ expn='ESM4.5-esm-historical-D151';    read_daily_model(tpath,expn,yr1,yr2,pct,op
 tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0;
 %pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[0 360 -90 90]; yr1=1979; yr2=2014; do_trend=1;
 pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[0 360 -90 90]; yr1=1950; yr2=2020; do_trend=1;
-reso='c192'; reso='c96'; 
-expn='c192_obs';             read_daily_obs  (tpath,expn,yr1,yr2,pct,opt,latlon,do_trend,reso)
-expn='c192L33_CM4X_amip_01'; read_daily_model(tpath,expn,yr1,yr2,pct,opt,latlon,do_trend)
+expn='c192_obs'; reso='c192'; read_daily_obs  (tpath,expn,yr1,yr2,pct,opt,latlon,do_trend,reso)
+expn='c192_obs'; reso='c96';  read_daily_obs  (tpath,expn,yr1,yr2,pct,opt,latlon,do_trend,reso)
+expn='c192L33_CM4X_amip_01';  read_daily_model(tpath,expn,yr1,yr2,pct,opt,latlon,do_trend)
 expn0 ='c192L33_CM4X_amip_'; i1=2; i2=30;
 for i=i1:i2 
   expn=sprintf('%s%02d',expn0,i); read_daily_model(tpath,expn,yr1,yr2,pct,opt,latlon,do_trend);
@@ -66,7 +73,7 @@ end
 tpath='/archive/Ming.Zhao/awg/2023.04/'; pct=[90 95 99]; latlon=[0 360 -90 90]; yr1=1950; yr2=2020;
 expn='c192_obs';              v=compute_hw_thresh(tpath,expn,yr1,yr2,pct,latlon,0)
 expn='c192L33_CM4X_amip_01';  v=compute_hw_thresh(tpath,expn,yr1,yr2,pct,latlon,1)
-expn0 ='c192L33_CM4X_amip_'; i1=2; i2=30;
+expn0 ='c192L33_CM4X_amip_'; i1=7; i2=30;
 for i=i1:i2 
   expn=sprintf('%s%02d',expn0,i); v=compute_hw_thresh(tpath,expn,yr1,yr2,pct,latlon,1);
 end
@@ -76,7 +83,7 @@ end
 tpath='/archive/Ming.Zhao/awg/2023.04/'; do_trend=0;  yr1=1950; yr2=2020;
 expn='c192_obs';              v=do_fwihw_global_era5(tpath,expn,yr1,yr2,do_trend)
 expn='c192L33_CM4X_amip_01';  v=do_fwihw_global     (tpath,expn,yr1,yr2,do_trend)
-expn0 ='c192L33_CM4X_amip_'; i1=2; i2=30;
+expn0 ='c192L33_CM4X_amip_'; i1=26; i2=27;
 for i=i1:i2 
   expn=sprintf('%s%02d',expn0,i); v=do_fwihw_global     (tpath,expn,yr1,yr2,do_trend);
 end
@@ -90,7 +97,7 @@ pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[190 304 16 75]; yr1=1950; yr2=2
 %expn='c192_obs'; yr1=1979; yr2=2020; opt=0;  v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part)
 expn='c192_obs';             v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part)
 expn='c192L33_CM4X_amip_01'; v=read_daily_namerica    (tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part)
-expn0 ='c192L33_CM4X_amip_'; i1=2; i2=30;
+expn0 ='c192L33_CM4X_amip_'; i1=1; i2=30;
 for i=i1:i2 
   expn=sprintf('%s%02d',expn0,i); v=read_daily_namerica(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part);
 end
@@ -104,8 +111,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; do_trend=1; do_part=1;%1:do_yea=1; 2:do_hyr=1; 3:do_sea=1; 4:do_mon=1;
 pct=[1 5 10 25 50 75 90 95 99]; latlon=[0 360 -90 90]; yr1=1950; yr2=2020; %latlon=[0 360 -90 90];
-%yr1=2; yr2=101; %yr1=2001; yr2=2020;
-%expn='c192_obs';            v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part)
+expn='c192_obs'; v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part)
 %yr1=1950; yr2=1951; do_trend=0;
 for i=21:27
   mm=sprintf('%02d',i);

@@ -24,9 +24,9 @@ end
 %ffmc, dmc and dc calculation require memory of previous state
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-do_continue = false %don't do this unless something broken
+do_continue = true %false %don't do this unless something broken
 if do_continue
-  exd='/fwihw/'; yr='0015'; fn=strcat(tpath,expn,exd,expn,'_',yr,'.fwihw_ctlthresh.nc');disp(fn);
+  exd='/fwihw/'; yr='1999'; fn=strcat(tpath,expn,exd,expn,'_',yr,'.fwihw.nc');disp(fn);
   if (exist(fn,'file') == 2)
     a=ncread(fn,'ffmcday');   a=a(:,:,end); a=permute(a,[3 2 1]); ffmc=a;
     a=ncread(fn,'dmcday');    a=a(:,:,end); a=permute(a,[3 2 1]); dmc =a;
@@ -38,7 +38,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 minlen=3; %used for heat wave analysis lenght of days tasmax exceeding
 nlat=v.nlat; nlon=v.nlon; lat=v.lat; lon=v.lon; nyr=v.nyr; pct=v.pct; latlon=v.latlon; opt=0; t=1;
-for t=1:nyr; %t=27 corresponds to year 28
+for t=51:nyr; %t=27 corresponds to year 28
   yrt=yr1+t-1; 
   if (yrt<10)
     yr=strcat('000',num2str(yrt));
