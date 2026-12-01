@@ -1,4 +1,4 @@
-function [v]=do_fwihw_global(tpath,expn,yr1,yr2,do_trend)
+function [v]=do_fwihw_global(tpath,expn,yr1,yr2,do_trend,do_bias_correct)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %tpath='/archive/Ming.Zhao/awg/2023.04/';
 %expn ='c192L33_am4p0_2010climo_newctl';                 yr1=2;    yr2=101;
@@ -9,12 +9,24 @@ function [v]=do_fwihw_global(tpath,expn,yr1,yr2,do_trend)
 %expn ='c192L33_CM4X_amip';                              yr1=1979; yr2=2020;
 
 fext =strcat('_',num2str(yr1),'_',num2str(yr2));
-fn=strcat(tpath,expn,'/fwihw/',expn,fext,'.hw_thresh_original_and_correct.mat')
+fn=strcat(tpath,expn,'/',expn,fext,'.hw_thresh_original_and_correct.mat');
+disp(strcat('NOTE: READ Heatwave Threshold File From: ',fn));
 if (exist(fn,'file') == 2)
   disp('load in file...'); load(fn); thresh=v.thresh; thresh_c=v.thresh_c; v
 else
   disp(strcat('file not exist:',fn)); return
 end
+
+if do_bias_correct
+%%%%%%%%%%%%%%%%%%%%%%%
+% the following is to use the control simulation biases for SST warming pattern experiments:
+% fn='/archive/Ming.Zhao/awg/2023.04/c192L33_am4p0_2010climo_newctl/c192L33_am4p0_2010climo_newctl_2_101_read_daily_obs_bias_only.mat';
+%%%%%%%%%%%%%%%%%%%%%%%
+% the following is to use each individual simulations climatological biases
+  fn=strcat(tpath,expn,'/',expn,fext,'_daily_climo_mod_climo_bias_f30_B.mat')
+  disp(strcat('NOTE: READ MODEL BIAS DATA From: ',fn)); load(fn);
+end
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %The following is normally not needed but they are needed
@@ -22,9 +34,9 @@ end
 %ffmc, dmc and dc calculation require memory of previous state
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-do_continue = false %don't do this unless something broken
+do_continue = false %true %don't do this unless something broken
 if do_continue
-  exd='/fwihw/'; yr='0015'; fn=strcat(tpath,expn,exd,expn,'_',yr,'.fwihw.nc');disp(fn);
+  exd='/fwihw/'; yr='2007'; fn=strcat(tpath,expn,exd,expn,'_',yr,'.fwihw.nc');disp(fn);
   if (exist(fn,'file') == 2)
     a=ncread(fn,'ffmcday');   a=a(:,:,end); a=permute(a,[3 2 1]); ffmc=a;
     a=ncread(fn,'dmcday');    a=a(:,:,end); a=permute(a,[3 2 1]); dmc =a;
@@ -56,7 +68,12 @@ for t=1:nyr; %t=27 corresponds to year 28
     init_fwiday=[]; init_fwiday_c=[];
   end
   nbin=[]; pct=[0.01 0.1 99.9];
-  v=fwihw_ana(tpath,expn,yrt,yrt,pct,latlon,opt,init_fwiday,init_fwiday_c,true,nbin,do_trend); v
+  if do_bias_correct
+    v=fwihw_ana(tpath,expn,yrt,yrt,pct,latlon,opt,init_fwiday,init_fwiday_c,nbin,do_trend,B);
+  else
+    v=fwihw_ana(tpath,expn,yrt,yrt,pct,latlon,opt,init_fwiday,init_fwiday_c,nbin,do_trend);
+  end
+  v
   init_fwiday=v.init_fwiday;
   init_fwiday_c=v.init_fwiday_c;
 % heatwave analysis using tasmax and precomputed thresh duration of minlen
@@ -142,6 +159,7 @@ for t=1:nyr; %t=27 corresponds to year 28
   nccreate(fnout,'fwiday_c',    'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
   nccreate(fnout,'dsrday_c',    'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
 
+  time = (0:364); %time: hours since yr1
   ncwrite(fnout,'time', time(:));
   ncwrite(fnout,'lat',  lat);
   ncwrite(fnout,'lon',  lon);
@@ -176,9 +194,9 @@ for t=1:nyr; %t=27 corresponds to year 28
   ncwrite(fnout,'buiday_c',    buiday_c   (:,:,:))
   ncwrite(fnout,'fwiday_c',    fwiday_c   (:,:,:))
   ncwrite(fnout,'dsrday_c',    dsrday_c   (:,:,:))
-%  str=strcat('hours since+',yr,'-01-01 00:00:00'); str(str=='+')=' ';
+  str=strcat('days since+',yr,'-01-01 00:00:00'); str(str=='+')=' ';
 %  str=strcat('days since 1950-01-01 00:00:00'); 
-  str=strcat('days since 0001-01-01 00:00:00'); 
+%  str=strcat('days since 0001-01-01 00:00:00'); 
   ncwriteatt(fnout,'time','units',str);
   
   whos v

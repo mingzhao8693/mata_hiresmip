@@ -1,0 +1,253 @@
+function [v]=compute_daily_model_bias(v,o,fday)
+%load model daily data%%%%%%%%%%%%%%%%%
+%expn ='c192L33_am4p0_2010climo_newctl'; yr1=2; yr2=101; fext =strcat('_',num2str(yr1),'_',num2str(yr2));
+%fnmat=strcat(tpath,expn,'/',expn,fext,'_daily_climo_mod_all.mat');  disp(fnmat); %load(fnmat); 
+%fnmat=strcat(tpath,expn,'/',expn,fext,'_daily_climo_mod_climo.mat'); disp(fnmat); load(fnmat); 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%compute climatological biases%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%c1=-5; c2=5;
+%figure; pcolor(squeeze(mean(v.model.pr.bias_gpcp13,1))); shading flat; colorbar; caxis([c1 c2]); cmap=bluewhitered(128); colormap(cmap);title('GPCP1.3');
+%figure; pcolor(squeeze(mean(v.model.pr.bias_gpcp32,1))); shading flat; colorbar; caxis([c1 c2]); cmap=bluewhitered(128); colormap(cmap);title('GPCP3.2');
+%figure; pcolor(squeeze(mean(v.model.pr.bias_gpm,1)));    shading flat; colorbar; caxis([c1 c2]); cmap=bluewhitered(128); colormap(cmap);title('GPM');
+%figure; pcolor(squeeze(mean(v.model.pr.bias_mswep,1)));  shading flat; colorbar; caxis([c1 c2]); cmap=bluewhitered(128); colormap(cmap);title('MSWEP');
+%figure; pcolor(squeeze(mean(v.model.pr.bias_era5,1)));   shading flat; colorbar; caxis([c1 c2]); cmap=bluewhitered(128); colormap(cmap);title('ERA5');
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+clear b; 'compute_daily_model_bias....'
+a=v.model.pr.daily_climo.daily    -o.gpcp.pr13.daily_climo.daily;   b.daily.gpcp13=a; b.season.gpcp13=compute_season_from_daily(a); 
+a=v.model.pr.daily_climo.daily    -o.gpcp.pr32.daily_climo.daily;   b.daily.gpcp32=a; b.season.gpcp32=compute_season_from_daily(a); 
+a=v.model.pr.daily_climo.daily    -o.gpm.pr.daily_climo.daily;      b.daily.gpm   =a; b.season.gpm   =compute_season_from_daily(a);
+a=v.model.pr.daily_climo.daily    -o.mswep.pr.daily_climo.daily;    b.daily.mswep =a; b.season.mswep =compute_season_from_daily(a);
+a=v.model.pr.daily_climo.daily    -o.era5.pr.daily_climo.daily;     b.daily.era5  =a; b.season.era5  =compute_season_from_daily(a); v.model.pr.bias    =b; clear b;
+a=v.model.ps.daily_climo.daily    -o.era5.ps.daily_climo.daily;     b.daily       =a; b.season       =compute_season_from_daily(a); v.model.ps.bias    =b; clear b;
+a=v.model.ts.daily_climo.daily    -o.era5.ts.daily_climo.daily;     b.daily       =a; b.season       =compute_season_from_daily(a); v.model.ts.bias    =b; clear b;
+a=v.model.tas.daily_climo.daily   -o.era5.tas.daily_climo.daily;    b.daily       =a; b.season       =compute_season_from_daily(a); v.model.tas.bias   =b; clear b;
+a=v.model.tasmax.daily_climo.daily-o.era5.tasmax.daily_climo.daily; b.daily       =a; b.season       =compute_season_from_daily(a); v.model.tasmax.bias=b; clear b;
+a=v.model.vps.daily_climo.daily   -o.era5.vps.daily_climo.daily;    b.daily       =a; b.season       =compute_season_from_daily(a); v.model.vps.bias   =b; clear b;
+a=v.model.vp.daily_climo.daily    -o.era5.vp.daily_climo.daily;     b.daily       =a; b.season       =compute_season_from_daily(a); v.model.vp.bias    =b; clear b;
+a=v.model.vpd.daily_climo.daily   -o.era5.vpd.daily_climo.daily;    b.daily       =a; b.season       =compute_season_from_daily(a); v.model.vpd.bias   =b; clear b;
+a=v.model.rh.daily_climo.daily    -o.era5.rh.daily_climo.daily;     b.daily       =a; b.season       =compute_season_from_daily(a); v.model.rh.bias    =b; clear b;
+a=v.model.qv.daily_climo.daily    -o.era5.qv.daily_climo.daily;     b.daily       =a; b.season       =compute_season_from_daily(a); v.model.qv.bias    =b; clear b;
+a=v.model.uas.daily_climo.daily   -o.era5.uas.daily_climo.daily;    b.daily       =a; b.season       =compute_season_from_daily(a); v.model.uas.bias   =b; clear b;
+a=v.model.vas.daily_climo.daily   -o.era5.vas.daily_climo.daily;    b.daily       =a; b.season       =compute_season_from_daily(a); v.model.vas.bias   =b; clear b;
+a=v.model.wsd.daily_climo.daily   -o.era5.wsd.daily_climo.daily;    b.daily       =a; b.season       =compute_season_from_daily(a); v.model.wsd.bias   =b; clear b;
+
+%fday=30; 
+a=v.model.pr.bias.daily.gpcp13; v.model.pr.bias.daily.gpcp13_f=movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.pr.bias.daily.gpcp32; v.model.pr.bias.daily.gpcp32_f=movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.pr.bias.daily.gpm;    v.model.pr.bias.daily.gpm_f   =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.pr.bias.daily.mswep;  v.model.pr.bias.daily.mswep_f =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.pr.bias.daily.era5;   v.model.pr.bias.daily.era5_f  =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.ps.bias.daily;        v.model.ps.bias.daily_f       =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.ts.bias.daily;        v.model.ts.bias.daily_f       =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.tas.bias.daily;       v.model.tas.bias.daily_f      =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.tasmax.bias.daily;    v.model.tasmax.bias.daily_f   =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.vps.bias.daily;       v.model.vps.bias.daily_f      =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.vp.bias.daily;        v.model.vp.bias.daily_f       =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.vpd.bias.daily;       v.model.vpd.bias.daily_f      =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.rh.bias.daily;        v.model.rh.bias.daily_f       =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.qv.bias.daily;        v.model.qv.bias.daily_f       =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.uas.bias.daily;       v.model.uas.bias.daily_f      =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.vas.bias.daily;       v.model.vas.bias.daily_f      =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+a=v.model.wsd.bias.daily;       v.model.wsd.bias.daily_f      =movmean(a,fday,1,'omitnan', 'Endpoints', 'fill');
+
+return
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%Save model daily climatological bias to mat file
+fext =strcat('_',num2str(yr1),'_',num2str(yr2));
+fnmat=strcat(tpath,expn,'/',expn,fext,'_daily_climo_mod_bias_f30.mat')
+save(fnmat,'v','-v7.3'); %save(fnmat,'v');
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%write results to netcdf file%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+tpath='/archive/Ming.Zhao/awg/2023.04/';
+fnout=strcat(tpath,expn,'/',expn,'_daily_climo_mod_bias_f30.nc')
+%fnout=strcat('/work/miz/mat_hiresmip/',expn,'daily_climo_bias.nc');
+
+nt=365; nlat=v.nlat; nlon=v.nlon; lat=v.lat; lon=v.lon;
+cl=8; form='netcdf4'; time=[1:1:nt];
+nccreate(fnout,'time','Dimensions',{'time' Inf},'Format',form);
+nccreate(fnout,'lat', 'Dimensions',{'lat' nlat},'Format',form);
+nccreate(fnout,'lon', 'Dimensions',{'lon' nlon},'Format',form);
+nccreate(fnout,'pr_gpcp13',        'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_gpcp32',        'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_gpm',           'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_mswep',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_era5',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'ps_era5',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'ts_era5',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tas_era5',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tasmax_era5',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vps_era5',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vp_era5',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vpd_era5',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'rh_era5',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'qv_era5',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'uas_era5',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vas_era5',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'wsd_era5',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'pr_model',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'ps_model',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'ts_model',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tas_model',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tasmax_model',   'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vps_model',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vp_model',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vpd_model',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'rh_model',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'qv_model',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'uas_model',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vas_model',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'wsd_model',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'pr_bias_gpcp13',   'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_bias_gpcp13_f', 'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'pr_bias_gpcp32',   'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_bias_gpcp32_f', 'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'pr_bias_gpm',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_bias_gpm_f',    'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'pr_bias_mswep',    'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_bias_mswep_f',  'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'pr_bias_era5',     'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'pr_bias_era5_f',   'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+nccreate(fnout,'ps_bias',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'ps_bias_f',        'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'ts_bias',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'ts_bias_f',        'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tas_bias',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tas_bias_f',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tasmax_bias',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'tasmax_bias_f',    'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vps_bias',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vps_bias_f',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vp_bias',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vp_bias_f',        'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vpd_bias',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vpd_bias_f',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'rh_bias',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'rh_bias_f',        'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'qv_bias',          'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'qv_bias_f',        'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'uas_bias',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'uas_bias_f',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vas_bias',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'vas_bias_f',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'wsd_bias',         'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+nccreate(fnout,'wsd_bias_f',       'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
+
+ncwrite(fnout,'time', time(:));
+ncwrite(fnout,'lat',  lat);
+ncwrite(fnout,'lon',  lon); x=v.model;;
+ncwrite(fnout,'pr_gpcp13',          permute(o.gpcp.pr13.daily_climo,      [3 2 1]))
+ncwrite(fnout,'pr_gpcp32',          permute(o.gpcp.pr32.daily_climo,      [3 2 1]))
+ncwrite(fnout,'pr_gpm',             permute(o.gpm.pr.daily_climo,         [3 2 1]))
+ncwrite(fnout,'pr_mswep',           permute(o.mswep.pr.daily_climo,       [3 2 1]))
+ncwrite(fnout,'pr_era5',            permute(o.era5.pr.daily_climo,        [3 2 1]))
+ncwrite(fnout,'ps_era5',            permute(o.era5.ps.daily_climo,        [3 2 1]))
+ncwrite(fnout,'tas_era5',           permute(o.era5.tas.daily_climo,       [3 2 1]))
+ncwrite(fnout,'ts_era5',            permute(o.era5.ts.daily_climo,        [3 2 1]))
+ncwrite(fnout,'tasmax_era5',        permute(o.era5.tasmax.daily_climo,    [3 2 1]))
+ncwrite(fnout,'vps_era5',           permute(o.era5.vps.daily_climo,       [3 2 1]))
+ncwrite(fnout,'vp_era5',            permute(o.era5.vp.daily_climo,        [3 2 1]))
+ncwrite(fnout,'vpd_era5',           permute(o.era5.vpd.daily_climo,       [3 2 1]))
+ncwrite(fnout,'rh_era5',            permute(o.era5.rh.daily_climo,        [3 2 1]))
+ncwrite(fnout,'qv_era5',            permute(o.era5.qv.daily_climo,        [3 2 1]))
+ncwrite(fnout,'uas_era5',           permute(o.era5.uas.daily_climo,       [3 2 1]))
+ncwrite(fnout,'vas_era5',           permute(o.era5.vas.daily_climo,       [3 2 1]))
+ncwrite(fnout,'wsd_era5',           permute(o.era5.wsd.daily_climo,       [3 2 1]))
+
+ncwrite(fnout,'pr_model',         permute(v.model.pr.daily_climo,     [3 2 1]))
+ncwrite(fnout,'ps_model',         permute(v.model.ps.daily_climo,     [3 2 1]))
+ncwrite(fnout,'ts_model',         permute(v.model.ts.daily_climo,     [3 2 1]))
+ncwrite(fnout,'tas_model',        permute(v.model.tas.daily_climo,    [3 2 1]))
+ncwrite(fnout,'tasmax_model',     permute(v.model.tasmax.daily_climo, [3 2 1]))
+ncwrite(fnout,'vps_model',        permute(v.model.vps.daily_climo,    [3 2 1]))
+ncwrite(fnout,'vp_model',         permute(v.model.vp.daily_climo,     [3 2 1]))
+ncwrite(fnout,'vpd_model',        permute(v.model.vpd.daily_climo,    [3 2 1]))
+ncwrite(fnout,'rh_model',         permute(v.model.rh.daily_climo,     [3 2 1]))
+ncwrite(fnout,'qv_model',         permute(v.model.qv.daily_climo,     [3 2 1]))
+ncwrite(fnout,'uas_model',        permute(v.model.uas.daily_climo,    [3 2 1]))
+ncwrite(fnout,'vas_model',        permute(v.model.vas.daily_climo,    [3 2 1]))
+ncwrite(fnout,'wsd_model',        permute(v.model.wsd.daily_climo,    [3 2 1]))
+
+ncwrite(fnout,'pr_bias_gpcp13',     permute(v.model.pr.bias.daily.gpcp13,     [3 2 1]))
+ncwrite(fnout,'pr_bias_gpcp13_f',   permute(v.model.pr.bias.daily.gpcp13_f,   [3 2 1]))
+ncwrite(fnout,'pr_bias_gpcp32',     permute(v.model.pr.bias.daily.gpcp32,     [3 2 1]))
+ncwrite(fnout,'pr_bias_gpcp32_f',   permute(v.model.pr.bias.daily.gpcp32_f,   [3 2 1]))
+ncwrite(fnout,'pr_bias_gpm',        permute(v.model.pr.bias.daily.gpm,        [3 2 1]))
+ncwrite(fnout,'pr_bias_gpm_f',      permute(v.model.pr.bias.daily.gpm_f,      [3 2 1]))
+ncwrite(fnout,'pr_bias_mswep',      permute(v.model.pr.bias.daily.mswep,      [3 2 1]))
+ncwrite(fnout,'pr_bias_mswep_f',    permute(v.model.pr.bias.daily.mswep_f,    [3 2 1]))
+ncwrite(fnout,'pr_bias_era5',       permute(v.model.pr.bias.daily.era5,       [3 2 1]))
+ncwrite(fnout,'pr_bias_era5_f',     permute(v.model.pr.bias.daily.era5_f,     [3 2 1]))
+
+ncwrite(fnout,'ps_bias',            permute(v.model.ps.bias.daily,            [3 2 1]))
+ncwrite(fnout,'ps_bias_f',          permute(v.model.ps.bias.daily_f,          [3 2 1]))
+ncwrite(fnout,'ts_bias',            permute(v.model.ts.bias.daily,            [3 2 1]))
+ncwrite(fnout,'ts_bias_f',          permute(v.model.ts.bias.daily_f,          [3 2 1]))
+ncwrite(fnout,'tas_bias',           permute(v.model.tas.bias.daily,           [3 2 1]))
+ncwrite(fnout,'tas_bias_f',         permute(v.model.tas.bias.daily_f,         [3 2 1]))
+ncwrite(fnout,'tasmax_bias',        permute(v.model.tasmax.bias.daily,        [3 2 1]))
+ncwrite(fnout,'tasmax_bias_f',      permute(v.model.tasmax.bias.daily_f,      [3 2 1]))
+ncwrite(fnout,'vps_bias',           permute(v.model.vps.bias.daily,           [3 2 1]))
+ncwrite(fnout,'vps_bias_f',         permute(v.model.vps.bias.daily_f,         [3 2 1]))
+ncwrite(fnout,'vp_bias',            permute(v.model.vp.bias.daily,            [3 2 1]))
+ncwrite(fnout,'vp_bias_f',          permute(v.model.vp.bias.daily_f,          [3 2 1]))
+ncwrite(fnout,'vpd_bias',           permute(v.model.vpd.bias.daily,           [3 2 1]))
+ncwrite(fnout,'vpd_bias_f',         permute(v.model.vpd.bias.daily_f,         [3 2 1]))
+ncwrite(fnout,'rh_bias',            permute(v.model.rh.bias.daily,            [3 2 1]))
+ncwrite(fnout,'rh_bias_f',          permute(v.model.rh.bias.daily_f,          [3 2 1]))
+ncwrite(fnout,'qv_bias',            permute(v.model.qv.bias.daily,            [3 2 1]))
+ncwrite(fnout,'qv_bias_f',          permute(v.model.qv.bias.daily_f,          [3 2 1]))
+ncwrite(fnout,'uas_bias',           permute(v.model.uas.bias.daily,           [3 2 1]))
+ncwrite(fnout,'uas_bias_f',         permute(v.model.uas.bias.daily_f,         [3 2 1]))
+ncwrite(fnout,'vas_bias',           permute(v.model.vas.bias.daily,           [3 2 1]))
+ncwrite(fnout,'vas_bias_f',         permute(v.model.vas.bias.daily_f,         [3 2 1]))
+ncwrite(fnout,'wsd_bias',           permute(v.model.wsd.bias.daily,           [3 2 1]))
+ncwrite(fnout,'wsd_bias_f',         permute(v.model.wsd.bias.daily_f,         [3 2 1]))
+str=strcat('days since 1979-01-01 00:00:00'); 
+ncwriteatt(fnout,'time','units',str);
+
+return
+
+%Save full data 
+%epath=strcat('/work/miz/mat_hiresmip/land/');
+%fext =strcat('_',num2str(yr1),'_',num2str(yr2));
+%fnmat=strcat(epath,expn,fext,'_model_bias_read_daily_obs_all.mat')
+%save(fnmat,'v','-v7.3'); %save(fnmat,'v');
+%Save climo data only
+%v.prday_mswep=0; v.prday_model=0;
+%fnmat=strcat(tpath,expn,'/',expn,fext,'_read_daily_obs_climo_only.mat')
+%save(fnmat,'v','-v7.3'); %save(fnmat,'v');
+
+%Save only a few climo bias data
+x=v.model;
+
+B.pr_mswep.bias     =x.pr.bias.daily.mswep;       %compare to ERA5
+B.pr_mswep.bias_f30 =x.pr.bias.daily.mswep_f;     %compare to MSWEP
+B.pr.bias           =x.pr.bias.daily.era5;        %compare to ERA5
+B.pr.bias_f30       =x.pr.bias.daily.era5_f;      %compare to ERA5
+B.tas.bias          =x.tas.bias.daily;
+B.tas.bias_f30      =x.tas.bias.daily_f;
+B.tasmax.bias       =x.tasmax.bias.daily;
+B.tasmax.bias_f30   =x.tasmax.bias.daily_f;
+B.rh.bias           =x.rh.bias.daily;
+B.rh.bias_f30       =x.rh.bias_daily_f;
+B.wsd.bias          =x.wsd.bias.daily;
+B.wsd.bias_f30      =x.wsd.bias.daily_f;
+
+fnmat=strcat(tpath,expn,'/',expn,fext,'_read_daily_obs_bias_only.mat')
+save(fnmat,'B','-v7.3'); %save(fnmat,'v');
+
+%  B.rh.bias_f30 =x.rh.bias_f30;  
+%  B.wsd.bias_f30=x.wsd.bias_f30;

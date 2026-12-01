@@ -11,7 +11,8 @@ function [v]=do_fwihw_global_era5(tpath,expn,yr1,yr2,do_trend)
 fext =strcat('_',num2str(yr1),'_',num2str(yr2));
 %fext=strcat('_',num2str(1979),'_',num2str(2020))
  
-fn=strcat(tpath,expn,'/fwihw/',expn,fext,'.hw_thresh_original_and_correct.mat')
+fn=strcat(tpath,expn,'/',expn,fext,'.hw_thresh_original_and_correct.mat')
+disp(strcat('NOTE: READ Heatwave Threshold File From: ',fn));
 if (exist(fn,'file') == 2)
   disp('load in file...'); load(fn); thresh=v.thresh; v
 else
@@ -24,7 +25,7 @@ end
 %ffmc, dmc and dc calculation require memory of previous state
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-do_continue = true %false %don't do this unless something broken
+do_continue = false %don't do this unless something broken
 if do_continue
   exd='/fwihw/'; yr='1999'; fn=strcat(tpath,expn,exd,expn,'_',yr,'.fwihw.nc');disp(fn);
   if (exist(fn,'file') == 2)
@@ -38,7 +39,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 minlen=3; %used for heat wave analysis lenght of days tasmax exceeding
 nlat=v.nlat; nlon=v.nlon; lat=v.lat; lon=v.lon; nyr=v.nyr; pct=v.pct; latlon=v.latlon; opt=0; t=1;
-for t=51:nyr; %t=27 corresponds to year 28
+for t=1:nyr; %t=27 corresponds to year 28
   yrt=yr1+t-1; 
   if (yrt<10)
     yr=strcat('000',num2str(yrt));
@@ -86,7 +87,7 @@ for t=51:nyr; %t=27 corresponds to year 28
   a=v.fwiday.fwi.var(1).a;    a=reshape(a,v.nyr,v.nday,v.nlat,v.nlon); fwiday     =permute(a,[4 3 2 1]); 
   a=v.fwiday.dsr.var(1).a;    a=reshape(a,v.nyr,v.nday,v.nlat,v.nlon); dsrday     =permute(a,[4 3 2 1]); 
 
-  exd='/fwihw/'; cl=8; form='netcdf4'; nt=v.nday;
+  exd='/fwihw_new/'; cl=8; form='netcdf4'; nt=v.nday;
   fnout=strcat(tpath,expn,exd,expn,'_',yr,'.fwihw.nc');disp(fnout);
   nccreate(fnout,'time','Dimensions',{'time' Inf},'Format',form);
   nccreate(fnout,'lat', 'Dimensions',{'lat' nlat},'Format',form);
@@ -111,6 +112,8 @@ for t=51:nyr; %t=27 corresponds to year 28
   nccreate(fnout,'fwiday',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
   nccreate(fnout,'dsrday',      'Dimensions',{'lon' nlon 'lat' nlat 'time' nt},'Datatype','single','Format',form,'DeflateLevel',cl);
 
+%  time = 24*(365*(yrt-yr1) + (0:364)); %time: hours since yr1
+  time = (0:364); %time: hours since yr1
   ncwrite(fnout,'time', time(:));
   ncwrite(fnout,'lat',  lat);
   ncwrite(fnout,'lon',  lon);
@@ -132,9 +135,9 @@ for t=51:nyr; %t=27 corresponds to year 28
   ncwrite(fnout,'buiday',      buiday     (:,:,:))
   ncwrite(fnout,'fwiday',      fwiday     (:,:,:))
   ncwrite(fnout,'dsrday',      dsrday     (:,:,:))
-%  str=strcat('hours since+',yr,'-01-01 00:00:00'); str(str=='+')=' ';
+  str=strcat('days since+',yr,'-01-01 00:00:00'); str(str=='+')=' ';
 %  str=strcat('days since 1950-01-01 00:00:00'); 
-  str=strcat('days since 0001-01-01 00:00:00'); 
+%  str=strcat('days since 0001-01-01 00:00:00'); 
   ncwriteatt(fnout,'time','units',str);
   
   whos v

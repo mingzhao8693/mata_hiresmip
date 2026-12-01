@@ -1,8 +1,19 @@
-function [v]=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part)
+function [v]=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,reso)
 [CPD,CPV,CL,RV,RD,LV0,G,ROWL,CPVMCL,EPS,EPSI,GINV,RDOCP,T0,HLF]=thermconst;
-%tpath='/archive/Ming.Zhao/awg/2023.04/';
-%expn ='c192_obs'; yr1=1979; yr2=2014; opt=0; do_trend=1;
-%pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[180 340 10 90]; latlon=[190 304 16 75]; diag=0;
+%% tpath='/archive/Ming.Zhao/awg/2023.04/';
+%% expn ='c192_obs'; yr1=1950; yr2=1950; opt=0; do_trend=1; do_part=3; reso='c96';
+%% pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[180 340 10 90]; latlon=[190 304 16 75]; diag=0;
+
+tpath1='./'; expn1='';
+if exist('reso','var')
+  if strcmp(reso,'c48')
+    fn='atmos.static_c48.nc';  s=readts_grid_2d(tpath1,expn1,fn,latlon); s.fn=fn;
+  elseif strcmp(reso,'c96')
+    fn='atmos.static_c96.nc';  s=readts_grid_2d(tpath1,expn1,fn,latlon); s.fn=fn;
+  elseif strcmp(reso,'c192')
+    %fn='atmos.static_c192.nc'; s=readts_grid_2d(tpath1,expn1,fn,latlon); s.fn=fn;
+  end
+end
 
 atmos_data_dir='atmos_data';
 if strcmp(atmos_data_dir,'atmos_data_240_480')
@@ -13,6 +24,8 @@ end
 disp(fn);
 
 v=readts_grid_2d(tpath,expn,fn,latlon,'c192'); v.latlon=latlon;
+if exist('reso','var'); v.s=s; else; v.s=v;  end
+
 a=ncread(fn,'land_mask'); v.lm_org=a';
 a=a(v.xs:v.xe,v.ys:v.ye); a=a';  %figure; pcolor(a); shading flat; colorbar;
 v.lm=a; v.lm(v.lm>=0.5)=1; v.lm(v.lm<0.5)=0; 
@@ -71,6 +84,7 @@ varn='precipitation'; ff='day'; dirname='/daily_mswep_remapcon/';
 exd=strcat('/',atmos_data_dir,dirname); exf1='mswep.'; exf2='0101-'; exf3='1231.';
 yr1=max(vx.yr1,1979); yr2=max(min(vx.yr2,2020),yr1); v.yr1=yr1; v.yr2=yr2; v.nyr=yr2-yr1+1; v.tyr=[yr1:yr2]';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.pr_mswep=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -80,6 +94,7 @@ varn='precip'; ff='day'; dirname='/daily_gpcpday13_remapcon/';
 exd=strcat('/',atmos_data_dir,dirname); exf1='GPCP_daily.'; exf2='0101-'; exf3='1231.';
 yr1=max(vx.yr1,1997); yr2=max(min(vx.yr2,2020),yr1); v.yr1=yr1; v.yr2=yr2; v.nyr=yr2-yr1+1; v.tyr=[yr1:yr2]';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); b=var(k).a; var(k).a(b<0 | isnan(b))=0; end; %set missing value to 0
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.pr_gpcp13=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize1); 
@@ -90,6 +105,7 @@ varn='precip'; ff='day'; dirname='/daily_gpcpday32_remapcon/';
 exd=strcat('/',atmos_data_dir,dirname); exf1='GPCPDAY_L3.'; exf2='0101-'; exf3='1231.';
 yr1=max(vx.yr1,2001); yr2=max(min(vx.yr2,2020),yr1); v.yr1=yr1; v.yr2=yr2; v.nyr=yr2-yr1+1; v.tyr=[yr1:yr2]';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); b=var(k).a; var(k).a(b<0 | isnan(b))=0; end; %set missing value to 0
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.pr_gpcp32=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize1);
@@ -100,6 +116,7 @@ varn='precip'; ff='day'; dirname='/daily_gpm_imerg_remapcon/';
 exd=strcat('/',atmos_data_dir,dirname); exf1='GPM_IMERG_Daily.'; exf2='0101-'; exf3='1231.';
 yr1=max(vx.yr1,2000); yr2=max(min(vx.yr2,2020),yr1); v.yr1=yr1; v.yr2=yr2; v.nyr=yr2-yr1+1; v.tyr=[yr1:yr2]';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:mm/day
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); b=var(k).a; var(k).a(b<0 | isnan(b))=0; end; %set missing value to 0
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.pr_gpm=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize1);
@@ -110,6 +127,7 @@ varn='tp'; ff='day'; dirname='/daily_era5_remapcon/';
 exd=strcat('/',atmos_data_dir,dirname); exf1='ERA5_daily.'; exf2='0101-'; exf3='1231.';
 yr1=max(vx.yr1,1950); yr2=max(min(vx.yr2,2020),yr1); v.yr1=yr1; v.yr2=yr2; v.nyr=yr2-yr1+1; v.tyr=[yr1:yr2]';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); 
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); var(k).a=var(k).a*1000; end; %unit:mm/day
 thresh=[0.2 1 5 10 50 100 200 400 500]; 
 v.pr_era5=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize);
@@ -120,11 +138,13 @@ v.pr_era5=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 varn='sp'; ff='day'; exd=strcat('/',atmos_data_dir,dirname); exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); var(k).a=var(k).a*0.01; end; %og.psday=var; %unit:hPa
 thresh=[]; v.psday=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize); %v.psday.var needed for further cal.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 varn='t2m'; ff='day'; exd=strcat('/',atmos_data_dir,dirname); exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); 
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); var(k).a=var(k).a-273.15; end; %unit:C
 thresh=[30 35 40]; v.tasday=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize); %v.tasday.var needed for further cal.
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -140,6 +160,7 @@ thresh=[]; v.vpsday=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize); %v.vpsda
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 varn='d2m'; ff='day'; exd=strcat('/',atmos_data_dir,dirname); exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:K
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.tdpday=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
 %compute ERA5 2m vapor pressure (hPa), which is the saturation vapor
 %pressure at dewpoint because the dew point temperature (k) is the
@@ -181,12 +202,14 @@ thresh=[30 35 40]; v.twbday=extremes_ana(var2,pct,thresh,nbin,do_trend,opt,bsize
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 varn='u10'; ff='day'; exd=strcat('/',atmos_data_dir,dirname); exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:m/s
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.uas=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %ERA5 V at 10m (m/s)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 varn='v10'; ff='day'; exd=strcat('/',atmos_data_dir,dirname); exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); %unit:m/s
+if exist('s','var'); var=interp_var(var,s); end;
 thresh=[]; v.vas=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize);
 %compute wind speed at 10m%%%%%
 for k=1:length(var); var(k).a=sqrt(v.uas.var(k).a.^2+v.vas.var(k).a.^2); end;
@@ -198,6 +221,7 @@ thresh=[]; v.wsd=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 varn='t2mmax'; ff='day'; exd=strcat('/',atmos_data_dir,dirname); exf2='0101-'; exf3='1231.';
 var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff); 
+if exist('s','var'); var=interp_var(var,s); end;
 for k=1:length(var); var(k).a=var(k).a-273.15; end; %og.tasmaxday=var; %unit:C
 thresh=[30 35 40]; v.tasmaxday=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -211,6 +235,7 @@ if do_compute_fwihw==1
   v=compute_canadian_fwi(v);
 %perform heatwave analysis using tasmax and precomputed thresh duration of minlen
   var=v.tasmaxday.var(1); a=var.a; %a(nday,nlat,nlon) for all year together
+  if exist('s','var'); var=interp_var(var,s); end;
   dofy=var.dofy; mofy=var.mofy; year=var.year; time=var.time;
   pct_hw=[90 95]; win_hw=15;
 %compute percentile values for a given day using a window size of 2 x win_hw
@@ -230,28 +255,36 @@ if do_compute_fwihw==1
 else
   ff='day';  exd=strcat('/fwihw/'); exf1=strcat(expn,'_'); exf2=''; exf3='.fwihw';
   varn='prday'; var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[0.2 1 5 10 50 100 200 400 500]; 
   v.prday=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
   
   varn='tasmaxday';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[30 35 40]; v.tasmaxday=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
   
 % hwday1 and hwtmx1: HW calculations without tasmax correction: pct=90;  
   varn='hwday1';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[]; v.hwday1=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
   varn='hwtmx1';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[]; v.hwtmx1=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
   
 % hwday2 and hwtmx2: HW calculations with tasmax correction: pct=95;  
-   varn='hwday2';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  varn='hwday2';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[]; v.hwday2=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
   varn='hwtmx2';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[]; v.hwtmx2=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
   
 % hwday3 and hwtmx3: HW calculations with tasmax correction: pct=99;  
   varn='hwday3';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[]; v.hwday3=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
   varn='hwtmx3';  var=readallyear_reg(v,exd,varn,exf1,exf2,exf3,ff);
+  if exist('s','var'); var=interp_var(var,s); end;
   thresh=[]; v.hwtmx3=extremes_ana(var,pct,thresh,nbin,do_trend,opt,bsize);
 
   varn=["ffmcday","dmcday","dcday","isiday","buiday","fwiday","dsrday"];
@@ -267,9 +300,13 @@ else
 end
 
 if (diag==0)
-  varlist={'tp','tasmaxday','twbday','vpdday'}; v=clearvar(v,opt,varlist);
+  varlist={'tp','tasmaxday','twbday'}; v=clearvar(v,opt,varlist);
   epath = tpath; fext =strcat('_',num2str(yr1),'_',num2str(yr2));
-  fnmat=strcat(epath,expn,'/',expn,fext,'_','opt',num2str(opt),'_diag',num2str(diag),'_read_daily_namerica_obs_new_bsize_1.mat')
+  if exist('reso','var')
+    fnmat=strcat(epath,expn,'/',expn,fext,'_',reso,'_opt',num2str(opt),'_diag',num2str(diag),'_read_daily_namerica_obs_new_bsize1_global.mat')
+  else
+    fnmat=strcat(epath,expn,'/',expn,fext,'_opt',num2str(opt),'_diag',num2str(diag),'_read_daily_namerica_obs_new_bsize1_global.mat')
+  end
   save(fnmat,'v','-v7.3'); %save(fnmat,'v');
 end
 

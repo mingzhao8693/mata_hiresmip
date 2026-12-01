@@ -1,12 +1,12 @@
-function [v]=fwihw_ana(tpath,expn,yr1,yr2,pct,latlon,opt,init_fwiday,init_fwiday_c,do_bias_correct,nbin,do_trend)
+function [v]=fwihw_ana(tpath,expn,yr1,yr2,pct,latlon,opt,init_fwiday,init_fwiday_c,nbin,do_trend,B)
 [CPD,CPV,CL,RV,RD,LV0,G,ROWL,CPVMCL,EPS,EPSI,GINV,RDOCP,T0,HLF]=thermconst;
 %tpath='/archive/Ming.Zhao/awg/2023.04/';
 %expn ='c192L33_am4p0_2010climo_newctl'; yr1=2; yr2=2; opt=1;
 %pct=[90 95 99]; latlon=[180 340 10 90]; latlon=[190 304 16 75]; latlon=[0 360 -90 90]; diag=0;
 %init_fwiday=[]; init_fwiday_c=[];
 %do_bias_correct = true; %correct model daily climo bias
-
-if do_bias_correct
+if exist('B','var'); do_bias_correct = true; else; do_bias_correct = false; end;
+%if do_bias_correct
 %  fn=strcat(tpath,expn,'/',expn,'_daily_climo_bias.mat')
 %  x=load(fn); v=x.v.c192am4; O=x.v.era5; O.pr_mswep=x.v.mswep.pr;
 %  B.pr.bias_f30 =v.pr.bias_f30;
@@ -21,9 +21,14 @@ if do_bias_correct
 %  B.rh.bias_f30 =x.rh.bias_f30;  
 %  B.wsd.bias_f30=x.wsd.bias_f30;
 %  save('/archive/Ming.Zhao/awg/2023.04/c192L33_am4p0_2010climo_newctl/c192L33_am4p0_2010climo_newctl_1979_2020_daily_climo_onlybias.mat','B','-v7.3');
-  fn='/archive/Ming.Zhao/awg/2023.04/c192L33_am4p0_2010climo_newctl/c192L33_am4p0_2010climo_newctl_2_101_read_daily_obs_bias_only.mat';
-  load(fn);fn
-end
+%%%%%%%%%%%%%%%%%%%%%%%
+% the following is to use the control simulation biases for SST warming pattern experiments:
+% fn='/archive/Ming.Zhao/awg/2023.04/c192L33_am4p0_2010climo_newctl/c192L33_am4p0_2010climo_newctl_2_101_read_daily_obs_bias_only.mat';
+%%%%%%%%%%%%%%%%%%%%%%%
+% the following is to use each individual simulations climatological biases
+%  fn=strcat(tpath,expn,'/',expn,'_1950_2020_daily_climo_mod_climo_bias_f30_B.mat')
+%  disp(strcat('read model bias data:',fn)); load(fn);
+%end
 
 atmos_data_dir='atmos_data';
 if strcmp(atmos_data_dir,'atmos_data_240_480')
@@ -119,23 +124,23 @@ thresh=[10 20 30]; v.wsdmaxday=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if do_bias_correct
-  var=v.prday.var;  a=B.pr.bias_f30;  a=repmat(a,[v.nyr 1 1]);
+  var=v.prday.var;  a=B.pr.era5_f;  a=repmat(a,[v.nyr 1 1]);
   for k=1:length(var); var(k).a=var(k).a-a; end;
   thresh=[]; v.prday_c=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize);
   
-  var=v.tasday.var; a=B.tas.bias_f30; a=repmat(a,[v.nyr 1 1]);
+  var=v.tasday.var; a=B.tas.bias_f; a=repmat(a,[v.nyr 1 1]);
   for k=1:length(var); var(k).a=var(k).a-a; end;
   thresh=[]; v.tasday_c=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize);
 
-  var=v.tasmaxday.var; a=B.tasmax.bias_f30; a=repmat(a,[v.nyr 1 1]);
+  var=v.tasmaxday.var; a=B.tasmax.bias_f; a=repmat(a,[v.nyr 1 1]);
   for k=1:length(var); var(k).a=var(k).a-a; end;
   thresh=[]; v.tasmaxday_c=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize);
  
-  var=v.rhday.var; a=B.rh.bias_f30; a=repmat(a,[v.nyr 1 1]);
+  var=v.rhday.var; a=B.rh.bias_f; a=repmat(a,[v.nyr 1 1]);
   for k=1:length(var); var(k).a=var(k).a-a; end;
   thresh=[]; v.rhday_c=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize);
   
-  var=v.wsdday.var; a=B.wsd.bias_f30; a=repmat(a,[v.nyr 1 1]);
+  var=v.wsdday.var; a=B.wsd.bias_f; a=repmat(a,[v.nyr 1 1]);
   for k=1:length(var); var(k).a=var(k).a-a; end;
   thresh=[]; v.wsdday_c=extremes_ana(var,pct,thresh,nbin,do_trend,1,bsize);
 end

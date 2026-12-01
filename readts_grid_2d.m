@@ -20,6 +20,9 @@ v.xs  =min(find(v.lon(:)>=lon1)); v.xe  =max(find(v.lon(:)<= lon2));
 v.lat=v.lat(v.ys:v.ye); v.lon=v.lon(v.xs:v.xe);
 v.nlat=length(v.lat); v.nlon=length(v.lon); v.ngrid=v.nlat*v.nlon;
 
+a=ncread(fn,'land_mask',[1 1],[Inf Inf]);
+a=permute(a,[2 1]); v.lmg=a; v.lm=a(v.ys:v.ye,v.xs:v.xe);
+
 R0=6371.0e3; dtor=1./180.*pi;
 for i=1:v.nlat
   rad=v.lat(i)*dtor;

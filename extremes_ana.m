@@ -1,6 +1,7 @@
 function [x]=extremes_ana(var,pct,thresh,nbin,do_trend,opt,block_size)
 'extremes_ana...' 
-if isempty(thresh); thresh=[0]; end
+%if isempty(thresh); thresh=[0]; end
+if do_trend; disp('do_trend=true; at least 3 years of data needed'); end;
 if isempty(nbin);   nbin=20;    end
   
 x.fn1=var(1).fn1;
@@ -73,27 +74,29 @@ for k=1:length(var)
   end
 end
 
-for k=1:length(var)
-  var(k).a=single(var(k).a);
-  a=var(k).a;
-  if isvector(thresh) %thresh is a series of fixed value, e.g, thresh=[0 1]
-    for i=1:length(thresh)
-      b0=a; b0(:,:,:)=thresh(i); %b0
+if ~isempty(thresh)
+  for k=1:length(var)
+    var(k).a=single(var(k).a);
+    a=var(k).a;
+    if isvector(thresh) %thresh is a series of fixed value, e.g, thresh=[0 1]
+      for i=1:length(thresh)
+	b0=a; b0(:,:,:)=thresh(i); %b0
+	a1=a; id=(a1>=b0); a1(~id)=NaN;
+	x.fq_ge(k,i,:,:) =single(squeeze(mean(id,1)));   %frequency of a>=thresh;
+	x.av_ge(k,i,:,:) =squeeze(nanmean(a1,1)); %average of all a with a>=thresh
+	a1=a; id=(a1< b0); a1(~id)=NaN;
+	x.fq_lt(k,i,:,:) =single(squeeze(mean(id,1)));   %frequency of a<thresh;
+	x.av_lt(k,i,:,:) =squeeze(nanmean(a1,1)); %average of all a with a<thresh
+      end
+    elseif length(size(thresh))==3 %thresh is time and spatially varying, thresh(nday,nlat,nlon)
+      b0(:,:,:)=thresh(:,:,:);
       a1=a; id=(a1>=b0); a1(~id)=NaN;
-      x.fq_ge(k,i,:,:) =single(squeeze(mean(id,1)));   %frequency of a>=thresh;
-      x.av_ge(k,i,:,:) =squeeze(nanmean(a1,1)); %average of all a with a>=thresh
+      x.fq_ge(k,:,:) =single(squeeze(mean(id,1)));   %frequency of a>=thresh;
+      x.av_ge(k,:,:) =squeeze(nanmean(a1,1)); %average of all a with a>=thresh
       a1=a; id=(a1< b0); a1(~id)=NaN;
-      x.fq_lt(k,i,:,:) =single(squeeze(mean(id,1)));   %frequency of a<thresh;
-      x.av_lt(k,i,:,:) =squeeze(nanmean(a1,1)); %average of all a with a<thresh
+      x.fq_lt(k,:,:) =single(squeeze(mean(id,1)));   %frequency of a<thresh;
+      x.av_lt(k,:,:) =squeeze(nanmean(a1,1)); %average of all a with a<thresh
     end
-  elseif length(size(thresh))==3 %thresh is time and spatially varying, thresh(nday,nlat,nlon)
-    b0(:,:,:)=thresh(:,:,:);
-    a1=a; id=(a1>=b0); a1(~id)=NaN;
-    x.fq_ge(k,:,:) =single(squeeze(mean(id,1)));   %frequency of a>=thresh;
-    x.av_ge(k,:,:) =squeeze(nanmean(a1,1)); %average of all a with a>=thresh
-    a1=a; id=(a1< b0); a1(~id)=NaN;
-    x.fq_lt(k,:,:) =single(squeeze(mean(id,1)));   %frequency of a<thresh;
-    x.av_lt(k,:,:) =squeeze(nanmean(a1,1)); %average of all a with a<thresh
   end
 end
 

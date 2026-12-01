@@ -1,8 +1,8 @@
 function v=interp_var(var,s)
   v=var; disp('interp_var.........................');
-  for k=1:length(var);
-    lonx=s.lon; latx =s.lat;
-    v(k).a=interp_grid(var.a,lonx,latx,v.lon,v.lat,1);
+  lonx=s.lon; latx =s.lat;
+  for k=1:length(v);
+    v(k).a=interp_grid(v(k).a,lonx,latx,v(k).lon,v(k).lat);
     v(k).lat=latx;
     v(k).lon=lonx;
   end

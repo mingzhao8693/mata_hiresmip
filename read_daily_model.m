@@ -1,4 +1,4 @@
-function [v]=read_daily_model(tpath,expn,yr1,yr2,pct,opt,latlon,do_trend)
+function [v]=read_daily_model(tpath,expn,yr1,yr2,pct,opt,latlon,do_trend,reso)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %if one wants to load observations%%%%%
 %tpath='/archive/Ming.Zhao/awg/2023.04/'; expn ='c192_obs'; yr1=1979; yr2=2020; opt=0; 
@@ -175,8 +175,8 @@ fnmat=strcat(tpath,expn,'/',expn,fext,'_daily_climo_mod_climo.mat'); disp(fnmat)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %compute model daily climo bias
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-opath='/archive/Ming.Zhao/awg/2023.04/'; expo ='c192_obs'; %fext ='_1979_2020';
-fnmat=strcat(opath,expo,'/',expo,fext,'_daily_climo_obs_climo.mat'); disp(fnmat); o=load(fnmat); o=o.v;
+opath='/archive/Ming.Zhao/awg/2023.04/'; expo ='c192_obs'; fext ='_1950_2020';
+fnmat=strcat(opath,expo,'/',expo,fext,'_',reso,'_daily_climo_obs_climo.mat'); disp(fnmat); o=load(fnmat); o=o.v;
 
 fday=30; v=compute_daily_model_bias(v,o,fday);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
