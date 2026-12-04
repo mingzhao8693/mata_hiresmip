@@ -98,9 +98,57 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %step 4: US extremes analysis
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; do_trend=1; do_part=3;%1:do_yea=1; 2:do_hyr=1; 3:do_sea=1; 4:do_mon=1;
-pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[0 360 -90 90]; yr1=1950; yr2=2020; %latlon=[0 360 -90 90];
-expn='c192_obs'; reso='c96';  v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,reso)
+tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; bsize=5; do_trend=1; do_part=3;%1:do_yea=1; 2:do_hyr=1; 3:do_sea=1; 4:do_mon=1;
+pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[0 360 -90 90]; yr1=1950; yr2=1954; %latlon=[0 360 -90 90];
+			
+if isempty(gcp('nocreate')); parpool('local',8); end; %Initialize parallel pool
+profile clear; profile on; tic
+expn='c192_obs'; reso='c96'; v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,bsize,reso);
+elapsed_time=toc; profile off; 
+fprintf('Total elapsed time: %.2f minutes\n',elapsed_time/60); %Display elapsed time
+
+pinfo=profile('info'); save('profile_c96_1950_1954.mat','pinfo','elapsed_time');
+profsave(pinfo,'profile_c96_1950_1954');
+profile viewer;
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; bsize=1; do_trend=1; do_part=3;
+pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[0 360 -90 90]; yr1=1979; yr2=2020; latlon=[190 304 16 75];
+profile clear; profile on; tic
+expn='c192_obs'; v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,bsize);
+elapsed_time=toc; profile off;
+fprintf('Total elapsed time: %.2f minutes\n',elapsed_time/60);
+pinfo=profile('info'); save('profile_c192_1950_1954.mat','pinfo','elapsed_time');
+profsave(pinfo,'profile_c192_1950_2020'); %profile viewer;
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+profile clear; profile on; tic
+tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; bsize=1; do_trend=1; do_part=3;
+pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[0 360 -90 90]; yr1=1950; yr2=2020; latlon=[190 304 16 75];
+expn='c192_obs'; reso='c96'; v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,bsize,reso);
+elapsed_time=toc; profile off; fprintf('Total elapsed time: %.2f minutes\n',elapsed_time/60);
+pinfo=profile('info'); save('profile_c96_1950_2020.mat','pinfo','elapsed_time');
+profsave(pinfo,'profile_c96_1950_2020'); %profile viewer;
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+s=v.s; lm=s.lm; lon=s.lon; lat=s.lat; aa=s.aa; id=lm; id=(lm==1); aa=aa(id); aa=aa/mean(aa);
+figure; i=3; s=v.s; a=squeeze(v.hwday2.yr_av(i,:,:,:))*100; a=squeeze(mean(a,1)); a(~(s.lm>0.1))=0;
+pcolor(s.lon,s.lat,a); shading flat; colorbar; caxis([0 4]);
+cmap=bluewhitered_miz(256); colormap(cmap); hold on;  avg=mean(a(id).*aa); 
+contour(s.lon,s.lat,s.lm,[0.5 0.5],'k'); axis([190 305 15 75]);
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+figure; i=3; s=v.s; a=squeeze(v.fwiday.fwi.yr_pct(i,:,9,:,:)); a=squeeze(mean(a,1)); a(~(s.lm>0.1))=NaN;
+pcolor(s.lon,s.lat,a); shading flat; colorbar; caxis([0 80]);
+cmap=bluewhitered_miz(256); colormap(cmap); hold on;
+contour(s.lon,s.lat,s.lm,[0.5 0.5],'k'); axis([190 305 15 75]);
+
+
+
+expn='c192_obs'; v=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part)
 
 tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; do_trend=1; do_part=3;%1:do_yea=1; 2:do_hyr=1; 3:do_sea=1; 4:do_mon=1;
 pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[190 304 16 75]; yr1=1950; yr2=2020; %latlon=[0 360 -90 90];
@@ -190,15 +238,17 @@ contour(lon,lat,lm,[0.5 0.5],'k')
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-lm=v.lm; aa=v.aa; id=lm; id=(lm==1); aa=aa(id); aa=aa/mean(aa);
-hwf=squeeze(v.hwday2.yr_av(3,:,:,:)); av=squeeze(mean(hwf,1));
+s=v.s; lm=s.lm; lon=s.lon; lat=s.lat; aa=s.aa; id=lm; id=(lm==1); aa=aa(id); aa=aa/mean(aa);
+hwf=squeeze(v.hwday2.yr_av(3,:,:,:))*100; av=squeeze(mean(hwf,1));
 p.xsize=1500; p.ysize=1000; %p.x1=0; p. x2=360; p.y1=-90; p.y2=90; p.xy=[p.x1 p.x2 p.y1 p.y2];
-p.x1=190; p. x2=304; p.y1=16; p.y2=75; p.xy=[p.x1 p.x2 p.y1 p.y2];
+p.x1=190; p. x2=304; p.y1=16; p.y2=75;
+p.xy=[p.x1 p.x2 p.y1 p.y2];
 pms=[0, 0, p.xsize, p.ysize]*1.2; fsize=6; isea=3; 
 handle=figure('Position',pms,'visible','on'); 
-row=7; col=10; cmap=bluewhitered_miz(256); co='k'; cmin=-0.05; cmax=0.05;
-for i = 1:70
-  a=squeeze(v.hwday2.yr_av(isea,i,:,:)); a=a-av; avg=mean(a(id).*aa); yr=num2str(i+1949);
+row=3; col=10; cmap=bluewhitered_miz(256); co='k'; cmin=0; cmax=4;
+for i = 1:30
+  a=squeeze(hwf(i,:,:)); %a=a-av;
+  avg=mean(a(id).*aa); yr=num2str(i+1949);
   subplot(row, col, i); 
   pcolor(lon,lat,a); hold on; shading flat; caxis([cmin, cmax]);
   contour(lon,lat,lm,1,co); colormap(jet);

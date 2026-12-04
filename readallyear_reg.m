@@ -156,22 +156,4 @@ for i=1:length(var)
   var(i).lon=v.lon;
 end
 
-
 return
-
-
-
-
-
-
-
-for i=1:length(var)
-  var(i).a=single(var(i).a);
-  a=var(i).a;
-  var(i).min=min(min(min(a)));
-  var(i).max=max(max(max(a)));
-  var(i).mean=mean(mean(mean(a)));
-end
-
-return
-

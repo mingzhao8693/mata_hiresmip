@@ -35,7 +35,7 @@ if nn == 1 %yearly data chunk
     i=4; n1=b(i); n2=e(i); z(4,:,:,:)=squeeze(nanmean(a(n1:n2,:,:,:),1)); %SON
     s=circshift(a, 31, 1); %s(32,,::,:)==a(1,:,:,:); s(90,:,:)==a(59,:,:,:); s(1,:,:,:)==a(335,:,:,:);
     z(1,:,:,:)=squeeze(nanmean(s(1:90,:,:,:),1)); %DJF
-    x.alpha=0.8; x.season_trend=get_trend_TSR_simple(z,x.tyr,x.alpha);
+    x.alpha=0.8; x.season_trend=get_trend_TSR_simple_parallel_fast(z,x.tyr,x.alpha);
   end
 end
 
@@ -43,7 +43,8 @@ for k=1:length(var)
   var(k).a=single(var(k).a);
   
   a=var(k).a; [nt nlat nlon]=size(a); nblock=nyr/block_size; 
-  a=reshape(a,nblock,nt/nblock,nlat,nlon);
+% a=reshape(a,nblock,nt/nblock,nlat,nlon); bug!!!
+  a=reshape(a,nt/nblock,nblock,nlat,nlon); a=permute(a,[2 1 3 4]);
   x.yr_av (k,:,:,:)  =squeeze(nanmean(a,  2)); %all time average
   x.yr_std(k,:,:,:)  =squeeze(nanstd (a,1,2)); %all time std
   x.yr_pct(k,:,:,:,:)=prctile(a,pct,2);
@@ -67,7 +68,7 @@ for k=1:length(var)
   x.pdfall=pdfall; x.count=count; x.edges=edges;
   if do_trend
     a=reshape(a,[nt/nyr,nyr,nlat,nlon]); a=mean(a,1); size(a)
-    x.alpha=0.8; z=get_trend_TSR_simple(a,tyr,x.alpha);
+    x.alpha=0.8; z=get_trend_TSR_simple_parallel_fast(a,tyr,x.alpha);
     x.trend (k,:,:)=z.trend;
     x.signif(k,:,:)=z.signif;
     x.pvalue(k,:,:)=z.pvalue;
