@@ -98,6 +98,20 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %step 4: US extremes analysis
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; do_trend=1; bsize=1; do_part=3; %1:do_yea=1; 2:do_hyr=1; 3:do_sea=1; 4:do_mon=1;
+pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[190 304 16 75]; yr1=1950; yr2=2020; %latlon=[0 360 -90 90];
+expn='c192L33_CM4X_amip_01'; reso='c96'; v=read_daily_namerica(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,bsize,reso);
+expn='c192L33_CM4X_amip_01'; v=read_daily_namerica(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,bsize)
+
+tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; do_trend=1; bsize=1; do_part=3; %1:do_yea=1; 2:do_hyr=1; 3:do_sea=1; 4:do_mon=1;
+pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[190 304 16 75]; yr1=1950; yr2=2020; %latlon=[0 360 -90 90];
+expn0 ='c192L33_CM4X_amip_'; i1=26; i2=30; %reso='c96';
+for i=i1:i2 
+  expn=sprintf('%s%02d',expn0,i); v=ana_daily_extremes(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_trend,do_part,bsize);
+end
+
+
+
 tpath='/archive/Ming.Zhao/awg/2023.04/'; opt=0; diag=0; bsize=5; do_trend=1; do_part=3;%1:do_yea=1; 2:do_hyr=1; 3:do_sea=1; 4:do_mon=1;
 pct=[0.1 1 5 10 25 50 75 90 95 99 99.9]; latlon=[0 360 -90 90]; yr1=1950; yr2=1954; %latlon=[0 360 -90 90];
 			

@@ -7,11 +7,11 @@ function [v]=read_daily_namerica_obs(tpath,expn,yr1,yr2,pct,opt,diag,latlon,do_t
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %first setup output file name
 epath=tpath; %default to set in tpath directory
-fext0=strcat('_',num2str(yr1),'_',num2str(yr2)); fext1=strjoin(string(latlon), '_');
+fext0=strcat('_',num2str(yr1),'_',num2str(yr2),'_'); fext1=strjoin(string(latlon), '_');
 fext2=strcat('_opt',num2str(opt),'_diag',num2str(diag),'_bsize',num2str(bsize));
 fext=strcat(fext0,fext1,fext2);
-if exist('reso','var'); fext=strcat(reso,'_',fext0,fext1,fext2); end
-fnmat=strcat(epath,expn,'/',expn,fext,'_read_daily_namerica_obs.mat')
+if exist('reso','var'); fext=strcat('_',reso,fext0,fext1,fext2); end
+fnmat=strcat(epath,expn,'/',expn,fext,'_read_daily_namerica_obs.mat'); disp(fnmat);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%
 tpath1='./'; expn1='';
 if exist('reso','var')
@@ -333,7 +333,7 @@ for k=1:length(var); b=var(k).a; var(k).a(b<0 | isnan(b))=0; end; %set missing v
 thresh=[0.2 1 5 10 50 100 200 400 500];
 v.pr_gpcp13=extremes_ana(var,pct,thresh,nbin,do_trend,opt1,bsize1); 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%surface precip from GPCPDAY3.2: original res: 0.5x0.5, 2001-2020; remapped conservatively to c192_grid(0.625x0.5)
+%surface precip from GPCPDAY3.2: original res: 0.5x0.5, 2001-2020; remappedavg conservatively to c192_grid(0.625x0.5)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 varn='precip'; ff='day'; dirname='/daily_gpcpday32_remapcon/';
 exd=strcat('/',atmos_data_dir,dirname); exf1='GPCPDAY_L3.'; exf2='0101-'; exf3='1231.';

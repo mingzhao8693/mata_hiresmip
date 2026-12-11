@@ -15,6 +15,14 @@ expn='c384L65_am5f11d10r0_amip'; ardir='AR_climlmt';
 yr1=1980; yr2=2020; pct=[99 99.9]; use_obs_tc=0;
 opt='mod'; add_mcs_mod(tpath,expn,yr1,yr2,opt,-30,use_obs_tc);
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+tpath='/archive/Ming.Zhao/am5/'; yr1=1980; yr2=2020; opt='mod'; use_obs_tc=0;
+expn='c384L65_am5f13e14r0_amip';      add_mcs_mod(tpath,expn,yr1,yr2,opt,-30,use_obs_tc);
+expn='c384L65_am5f13e14r0_amip_ens2'; add_mcs_mod(tpath,expn,yr1,yr2,opt,-30,use_obs_tc);
+expn='c384L65_am5f13e14r0_amip_ens3'; add_mcs_mod(tpath,expn,yr1,yr2,opt,-30,use_obs_tc);
+expn='c384L65_am5f13e14r0_amip_ens4'; add_mcs_mod(tpath,expn,yr1,yr2,opt,-30,use_obs_tc);
+expn='c384L65_am5f13e14r0_amip_ens5'; add_mcs_mod(tpath,expn,yr1,yr2,opt,-30,use_obs_tc);
+expn='c384L65_am5f13e14r0_amip_ens6'; add_mcs_mod(tpath,expn,yr1,yr2,opt,-30,use_obs_tc);
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 tpath='/archive/Ming.Zhao/awg/2022.03/'; diag=2; 
 expn='c192L33_am4p0_2010climo'; ardir='AR_climlmt';yr1=0002;yr2=0101;pct=[99 99.9];
